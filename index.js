@@ -477,7 +477,13 @@ async function setQueryPeriod(page, year, month) {
   await page.waitForTimeout(1500);
 
   const ym = `${year}${String(month).padStart(2, '0')}`;
-  const lastDay = new Date(year, month, 0).getDate();
+  let lastDay = new Date(year, month, 0).getDate();
+  // 照会できるのは前日まで（本日分を除く）。今月を指定したときは終了日を昨日にする
+  const now = new Date();
+  if (year === now.getFullYear() && month === now.getMonth() + 1) {
+    lastDay = now.getDate() - 1;
+    if (lastDay < 1) throw new Error('今月分は2日以降でないと照会できません（本日分は照会対象外）。');
+  }
 
   const available = await fromMonth.locator(`option[value="${ym}"]`).count();
   if (available === 0) {
